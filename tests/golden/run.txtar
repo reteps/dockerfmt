@@ -719,3 +719,17 @@ RUN uv pip install \
         -e ./homeassistant \
     && python3 -m compileall \
         homeassistant/
+-- group in a chained RUN --
+FROM alpine
+RUN echo first \
+    && echo second && { \
+        echo grouped; \
+    } \
+    && echo last
+-- want --
+FROM alpine
+RUN echo first \
+    && echo second && { \
+        echo grouped; \
+    } \
+    && echo last
