@@ -733,3 +733,17 @@ RUN echo first \
         echo grouped; \
     } \
     && echo last
+-- quoted line in the first command of a chain --
+FROM a
+RUN echo a \
+    b \
+    c \
+    'xyz' \
+    && echo done
+-- want --
+FROM a
+RUN echo a \
+        b \
+        c \
+        'xyz' \
+    && echo done

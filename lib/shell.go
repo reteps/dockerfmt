@@ -256,6 +256,12 @@ func indentFirstCommand(out, indent string) (string, bool) {
 	}
 	quoted := quotedRanges(f)
 	lines := strings.Split(strings.TrimSuffix(out, "\n"), "\n")
+	// quoted's ranges are offsets into out, but lines below are indented in
+	// place, so their offsets must be measured up front.
+	starts := make([]int, len(lines))
+	for i := 1; i < len(lines); i++ {
+		starts[i] = starts[i-1] + len(lines[i-1]) + 1
+	}
 	// A statement's lines are those continued from its first.
 	for start := 0; start < len(lines); {
 		end := start
@@ -269,23 +275,13 @@ func indentFirstCommand(out, indent string) (string, bool) {
 			}
 		}
 		for i := start + 1; i < first; i++ {
-			if !quoted(lineOffset(lines, i) - 1) {
+			if !quoted(starts[i] - 1) {
 				lines[i] = indent + lines[i]
 			}
 		}
 		start = end + 1
 	}
 	return strings.Join(lines, "\n") + "\n", true
-}
-
-// lineOffset returns the offset of the start of lines[i] in the text the lines
-// were split from.
-func lineOffset(lines []string, i int) int {
-	n := 0
-	for _, l := range lines[:i] {
-		n += len(l) + 1
-	}
-	return n
 }
 
 // continueStatements turns out, the printed form of src (parsed as srcFile),
